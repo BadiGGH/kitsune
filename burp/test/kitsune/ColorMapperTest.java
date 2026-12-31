@@ -20,7 +20,7 @@ public final class ColorMapperTest {
     }
 
     public static void main(String[] args) {
-        // Named colors (as sent by the browser extension and original PwnFox).
+        // Named colors (as sent by the browser extension).
         check("red", HighlightColor.RED);
         check("orange", HighlightColor.ORANGE);
         check("yellow", HighlightColor.YELLOW);
