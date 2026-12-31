@@ -38,14 +38,14 @@ import javax.swing.border.EmptyBorder;
 /**
  * Kitsune Highlighter (Burp Suite / Montoya API).
  *
- * Reads the X-PwnFox-Color request header added by the browser extension,
+ * Reads the X-Kitsune-Color request header added by the browser extension,
  * highlights the matching Proxy history entry with the same color, and (by
- * default) strips all X-PwnFox-* headers before the request leaves Burp.
+ * default) strips all X-Kitsune-* headers before the request leaves Burp.
  */
 public class KitsuneBurp implements BurpExtension {
     private static final String PREF_HIGHLIGHT = "kitsune.highlight";
     private static final String PREF_STRIP = "kitsune.strip";
-    private static final String HEADER_PREFIX = "x-pwnfox-";
+    private static final String HEADER_PREFIX = "x-kitsune-";
 
     private MontoyaApi api;
     private volatile boolean highlightEnabled = true;
@@ -116,14 +116,14 @@ public class KitsuneBurp implements BurpExtension {
                 pendingColors.put(request.messageId(), color);
             }
 
-            if (!stripHeaders || !hasPwnFoxHeader(request)) {
+            if (!stripHeaders || !hasKitsuneHeader(request)) {
                 return ProxyRequestToBeSentAction.continueWith(request);
             }
 
             HttpRequest cleaned = request;
             List<HttpHeader> headers = request.headers();
             for (HttpHeader header : headers) {
-                if (isPwnFoxHeader(header.name())) {
+                if (isKitsuneHeader(header.name())) {
                     cleaned = cleaned.withRemovedHeader(header.name());
                 }
             }
@@ -160,14 +160,14 @@ public class KitsuneBurp implements BurpExtension {
         return ProxyResponseReceivedAction.continueWith(response);
     }
 
-    private static boolean isPwnFoxHeader(String name) {
+    private static boolean isKitsuneHeader(String name) {
         return name != null && name.toLowerCase(Locale.ROOT).startsWith(HEADER_PREFIX);
     }
 
-    private static boolean hasPwnFoxHeader(HttpRequest request) {
+    private static boolean hasKitsuneHeader(HttpRequest request) {
         if (request == null) return false;
         for (HttpHeader header : request.headers()) {
-            if (isPwnFoxHeader(header.name())) return true;
+            if (isKitsuneHeader(header.name())) return true;
         }
         return false;
     }
@@ -206,7 +206,7 @@ public class KitsuneBurp implements BurpExtension {
         });
         addLeft(root, highlightBox);
 
-        stripBox = new JCheckBox("Remove X-PwnFox-* headers before forwarding", stripHeaders);
+        stripBox = new JCheckBox("Remove X-Kitsune-* headers before forwarding", stripHeaders);
         stripBox.addActionListener(e -> {
             stripHeaders = stripBox.isSelected();
             api.persistence().preferences().setBoolean(PREF_STRIP, stripHeaders);
@@ -229,7 +229,7 @@ public class KitsuneBurp implements BurpExtension {
         addLeft(root, rescan);
         addLeft(root, Box.createVerticalStrut(10));
 
-        statusLabel = new JLabel("Waiting for requests with an X-PwnFox-Color header.");
+        statusLabel = new JLabel("Waiting for requests with an X-Kitsune-Color header.");
         addLeft(root, statusLabel);
 
         root.setAlignmentY(Component.TOP_ALIGNMENT);
