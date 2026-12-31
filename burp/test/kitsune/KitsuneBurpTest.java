@@ -290,8 +290,14 @@ public final class KitsuneBurpTest {
         AtomicReference<Boolean> stripPref = new AtomicReference<>(null);
 
         Extension extension = proxy(Extension.class, (self, method, args) -> {
-            if (method.getName().equals("setName")) return null;
-            throw new UnsupportedOperationException("Extension." + method.getName());
+            switch (method.getName()) {
+                case "setName":
+                    return null;
+                case "registerUnloadingHandler":
+                    return registration();
+                default:
+                    throw new UnsupportedOperationException("Extension." + method.getName());
+            }
         });
 
         Preferences preferences = proxy(Preferences.class, (self, method, args) -> {

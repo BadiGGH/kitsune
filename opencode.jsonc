@@ -1,0 +1,116 @@
+// Project OpenCode config: only opencode-go/deepseek-v4.1-flash is allowed by default.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "opencode-go",
+      "effect": "allow"
+    }
+  ],
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "beam-contributor": {
+          "disabled": true
+        },
+        "claude-haiku-5-5": {
+          "disabled": true
+        },
+        "deepseek-v4-pro": {
+          "disabled": true
+        },
+        "deepseek-v4.1-flash-fast": {
+          "disabled": true
+        },
+        "gemini-4-argon": {
+          "disabled": true
+        },
+        "glm-5.3": {
+          "disabled": true
+        },
+        "glm-5.3-flash": {
+          "disabled": true
+        },
+        "glm-5.4": {
+          "disabled": true
+        },
+        "gpt-5.6-luna": {
+          "disabled": true
+        },
+        "gpt-6-luna": {
+          "disabled": true
+        },
+        "grok-4.7": {
+          "disabled": true
+        },
+        "hy4": {
+          "disabled": true
+        },
+        "hy4-flash": {
+          "disabled": true
+        },
+        "iceman-contributor-free": {
+          "disabled": true
+        },
+        "kimi-k3": {
+          "disabled": true
+        },
+        "kimi-k3.1-pro": {
+          "disabled": true
+        },
+        "kimi-k3.2-flash": {
+          "disabled": true
+        },
+        "longcat-2.5": {
+          "disabled": true
+        },
+        "mimo-v2.6-flash": {
+          "disabled": true
+        },
+        "mimo-v2.6-pro": {
+          "disabled": true
+        },
+        "minimax-m3": {
+          "disabled": true
+        },
+        "minimax-m3.1-flash": {
+          "disabled": true
+        },
+        "minimax-m4": {
+          "disabled": true
+        },
+        "muse-ember-1.1": {
+          "disabled": true
+        },
+        "qwen3.7-plus": {
+          "disabled": true
+        },
+        "qwen3.8-flash": {
+          "disabled": true
+        },
+        "qwen3.8-max": {
+          "disabled": true
+        },
+        "qwen4-max": {
+          "disabled": true
+        },
+        "step-5": {
+          "disabled": true
+        },
+        "subq-savant-1.4": {
+          "disabled": true
+        },
+        "subq-savant-1.5": {
+          "disabled": true
+        }
+      }
+    }
+  }
+}

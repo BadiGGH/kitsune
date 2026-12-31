@@ -1,79 +1,126 @@
 <div align="center">
 
-<img src="browser/icons/icon128.png" alt="Kitsune" width="112" height="112">
+<img src="browser/icons/icon128.png" alt="Kitsune logo" width="112" height="112">
 
 # Kitsune
 
 **Nine colors. Nine tails. One Burp.**
 
-A color-coded proxy workflow for Chrome, Firefox and Burp Suite. Color a tab and its traffic is highlighted in Burp with the same color. Save named proxies, switch between them in one click, and drop FoxyProxy.
+PwnFox + FoxyProxy merged into one browser extension for Chrome and Firefox, plus a Burp Suite extension that handles the colors.
 
-![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square)
-![Firefox MV2](https://img.shields.io/badge/Firefox-MV2%20%7C%20142%2B-FF7139?style=flat-square)
-![Burp Montoya API](https://img.shields.io/badge/Burp-Montoya%20API-FF6633?style=flat-square)
-![License MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)
+[![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://github.com/BadiGGH/kitsune)
+[![Firefox MV2](https://img.shields.io/badge/Firefox-MV2%20%7C%20142%2B-FF7139?style=flat-square&logo=firefoxbrowser&logoColor=white)](https://github.com/BadiGGH/kitsune)
+[![Burp Montoya API](https://img.shields.io/badge/Burp-Montoya%20API-FF6633?style=flat-square)](https://github.com/BadiGGH/kitsune)
+[![GitHub release](https://img.shields.io/github/v/release/BadiGGH/kitsune?style=flat-square&label=release)](https://github.com/BadiGGH/kitsune/releases/latest)
+[![License MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
 
 </div>
 
 <p align="center">
-  <img src="docs/popup.png" alt="Kitsune - Color tab" width="330">
+  <img src="docs/popup.png" alt="Kitsune Color tab" width="330">
   &nbsp;
-  <img src="docs/proxies.png" alt="Kitsune - Proxies tab" width="330">
+  <img src="docs/proxies.png" alt="Kitsune Proxies tab" width="330">
 </p>
 
-## The problem
+> [!NOTE]
+> Kitsune replaces two extensions with one. PwnFox gives color-coded traffic in Burp. FoxyProxy switches proxies. Kitsune does both in a single browser extension and adds a Burp extension that reads `X-Kitsune-Color`, highlights matching Proxy history entries and strips the header before forwarding.
 
-Testing multiple accounts, roles or tenants usually means stacking two extensions: **PwnFox** colors tabs and highlights matching Burp traffic (Firefox-only, container-based, single proxy toggle), while **FoxyProxy** handles toggling and switching proxies (separate config, no idea about tab colors or Burp). Working with more than one Burp instance means editing proxy settings back and forth, and on Chrome the PwnFox workflow isn't available out of the box.
+## Why Kitsune?
 
-## What Kitsune solves
-
-**Kitsune is PwnFox + FoxyProxy bundled into one and better integrated for Burp work.**
-
-- **Tab color → Burp highlight, built in.** Pick a color for a tab; its requests carry `X-Kitsune-Color`, and the Burp extension highlights matching Proxy history entries in that color, then strips the header before forwarding.
-- **Proxy manager, built in.** Save Burp listeners as named proxies (`Burp` → `127.0.0.1:8080`, `Burp Admin` → `127.0.0.1:28080`, …), click to switch, and toggle proxying with one switch, no second extension.
-- **Chrome and Firefox.** Chrome MV3 (`declarativeNetRequest`) and Firefox MV2 (`webRequest`) share one UI and workflow.
-- **Clean headers.** Uses a single `X-Kitsune-Color` header; the Burp extension strips all `X-Kitsune-*` headers before forwarding.
+| Before Kitsune | With Kitsune |
+| --- | --- |
+| PwnFox for tab colors and Burp highlighting | Built-in `X-Kitsune-Color` and the Kitsune Burp extension |
+| FoxyProxy for proxy switching | Built-in named proxies and one footer switch |
+| Two extensions, two configs | One browser extension and one Burp jar |
+| Firefox-only PwnFox workflow | Chrome and Firefox support |
 
 ## Features
 
-- 9 per-tab colors with `Kitsune` tab groups (badge fallback for your own groups), inherited by child tabs
-- Named proxies (name + host + port) with add/edit/delete/select in the **Proxies** tab
-- Persistent footer showing the active proxy's name and `host:port` next to the on/off switch
-- Burp **Kitsune** tab: highlighting toggle, header-stripping toggle, color legend, and **Rescan existing Proxy history**
-- Header values: `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `pink`, `magenta` (Purple), `gray`; Burp also accepts `purple`, `turquoise`, `grey` and `#rrggbb`
+| Area | What it does |
+| --- | --- |
+| Colors | 9 per-tab colors with `Kitsune` tab groups, inherited by child tabs |
+| Sessions | Separate cookies and page storage per color in Chrome and Firefox |
+| Proxy | Named `name`, `host`, `port` proxies with add, edit, select, delete and one toggle |
+| Burp | Highlights Proxy history with the matching color, strips `X-Kitsune-*` headers, rescans existing history |
+| Updates | Popup footer **Check for updates** checks the latest GitHub Release and opens the matching download |
+
+### Session isolation
+
+| Browser | How a color gets its own session |
+| --- | --- |
+| **Firefox** | Each color uses a Firefox container named `Kitsune <Color>` with separate cookies and storage |
+| **Chrome** | Each color gets a cookie jar enforced with declarativeNetRequest, plus a page shim for `document.cookie`, `localStorage`, `sessionStorage`, IndexedDB, Cache Storage and `BroadcastChannel` |
+
+<details>
+<summary><b>Chrome isolation details and limits</b></summary>
+
+<br>
+
+**Isolated:** network cookies (including HttpOnly), `document.cookie`, Web Storage, IndexedDB, Cache Storage, `BroadcastChannel`, popups opened from colored tabs, and color switches.
+
+**Not fully isolated:** HTTP cache, HTTP auth, client certificates, history, browser fingerprint, `SameSite` and `Path` semantics, CHIPS partitions, and the first request of a tab or popup opened before its color is applied.
+
+**Trade-offs:** colored tabs reload when their color changes, service worker registration is blocked and existing workers are unregistered, and `SharedWorker` is disabled. DNR rules are capped at 900 regex rules / 4900 session rules. Full details are in [SECURITY.md](SECURITY.md#chrome-isolation-limits).
+
+</details>
 
 ## Install
 
-See **[INSTALL.md](INSTALL.md)** for step-by-step instructions for Chrome, Firefox and Burp Suite.
+> [!TIP]
+> Full step-by-step instructions for Chrome, Firefox and Burp Suite are in **[INSTALL.md](INSTALL.md)**.
 
-- **Download:** get the Chrome zip, Firefox XPI, Burp jar or the all-in-one `kitsune-bundle-<version>.zip` from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
-- **From source:** run `make all`, then follow [INSTALL.md](INSTALL.md).
-- **Requirements:** Chrome 121+ or Firefox 142+, and Burp Suite 2025.x or 2026.x (Montoya API).
+| Release asset | Use in |
+| --- | --- |
+| `kitsune-chrome-<version>.zip` | Chrome / Chromium |
+| `kitsune-firefox-<version>.xpi` | Firefox |
+| `kitsune-burp-<version>.jar` | Burp Suite |
+| `kitsune-bundle-<version>.zip` | All three files in one zip |
+
+**Download:** grab the assets from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
+
+**From source:**
+
+```bash
+make all
+# browser builds: browser/build/{chrome,firefox}
+# release files:  dist/kitsune-{chrome,firefox,burp}-<version>.*
+```
+
+> [!IMPORTANT]
+> Requires `bash`, `zip`, `python3` and JDK 17+. `curl` and `sha256sum` are used only if the Montoya API jar needs to be downloaded.
 
 ## Usage
 
-1. Start your Burp listener(s), e.g. `127.0.0.1:8080` and `127.0.0.1:28080`.
-2. Open Kitsune → **Color** → pick a color for the tab.
-3. Open **Proxies** → add `Name`, `Host`, `Port` (duplicate names/addresses and invalid hosts/ports are rejected) → click a proxy to activate it.
-4. Toggle the switch in the footer bar on. The footer shows the active proxy name and `host:port`; switching proxies re-points the browser immediately.
-5. Browse. Burp highlights requests from colored tabs. Use **Clear tab color** to stop.
+1. Start your Burp listener(s), for example `127.0.0.1:8080` and `127.0.0.1:28080`.
+2. Open Kitsune, go to **Color** and pick a color for the tab.
+3. Go to **Proxies**, add `Name`, `Host` and `Port`, then click the proxy to activate it.
+4. Turn on the switch in the footer bar. The footer shows the active proxy name and `host:port`.
+5. Browse. Burp highlights requests from colored tabs with the matching color.
+6. Use **Clear tab color** to return the tab to the normal profile session.
 
-Tab colors last for the browser session; saved proxies and settings persist. Old profile/port settings migrate automatically to `127.0.0.1`.
+> [!TIP]
+> Use more than one Burp instance? Add both listeners as named proxies and switch between them from the **Proxies** tab.
+
+## Special Thanks
+
+- **[SplitSession](https://github.com/Misyuk-T/splitsession)** by Misyuk-T (MIT): inspired the Chrome per-color cookie jars, DNR beacon and page-storage shims.
+- **[PwnFox](https://github.com/YesWeHack/PwnFox)**: the original colored-tab Burp workflow.
+- **[FoxyProxy](https://github.com/foxyproxy/browser-extension)**: the proxy switching workflow Kitsune replaces.
 
 ## Contributing
 
-Issues and PRs are welcome, please use the issue templates.
+Contributions are welcome. See **[CONTRIBUTING.md](CONTRIBUTING.md)** and the issue templates.
 
-1. Fork the repo and make your change.
-2. Run `make all` (build + Burp unit tests).
-3. Load the unpacked/test builds in Chrome/Firefox/Burp and describe what you tested in the PR.
-4. Never include real targets, cookies, tokens or project files in issues or PRs.
+- Run `make all` before opening a PR.
+- Never include real targets, cookies, tokens or Burp project files in issues or PRs.
+- Local OpenCode sessions are stored inside this repo with `./scripts/opencode-local.sh` and ignored by git.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for the security model and caveats.
+See **[SECURITY.md](SECURITY.md)** for the security model, permissions and Chrome isolation limits.
 
-**Safe channel:** use GitHub's private vulnerability reporting: **Security tab → Report a vulnerability**. Please do **not** open public issues for security problems.
+> [!CAUTION]
+> **Safe channel:** use GitHub's private vulnerability reporting: **Security tab → Report a vulnerability**. Do not open public issues for security problems.
 
 ## Disclaimer
 

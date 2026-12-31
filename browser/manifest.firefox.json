@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Kitsune",
   "version": "1.0.0",
-  "description": "Kitsune - color-code tabs, tag their requests with X-Kitsune-Color, and route them through Burp Suite profiles.",
+  "description": "Kitsune - replaces FoxyProxy and PwnFox: color tabs, manage the Burp proxy, and tag requests for Burp highlighting.",
   "browser_specific_settings": {
     "gecko": {
       "id": "kitsune@badigg.github.io",
@@ -42,6 +42,8 @@
     "storage",
     "tabs",
     "tabGroups",
+    "contextualIdentities",
+    "cookies",
     "proxy",
     "webRequest",
     "webRequestBlocking",

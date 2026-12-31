@@ -26,15 +26,15 @@
    */
   const PALETTE = Object.freeze(
     [
-      { id: "red", label: "Red", hex: "#ef5a63", group: "red", header: "red", burp: "RED" },
-      { id: "orange", label: "Orange", hex: "#ff9f43", group: "orange", header: "orange", burp: "ORANGE" },
-      { id: "yellow", label: "Yellow", hex: "#f2cc4d", group: "yellow", header: "yellow", burp: "YELLOW" },
-      { id: "green", label: "Green", hex: "#45c486", group: "green", header: "green", burp: "GREEN" },
-      { id: "cyan", label: "Cyan", hex: "#3bc9d4", group: "cyan", header: "cyan", burp: "CYAN" },
-      { id: "blue", label: "Blue", hex: "#5b8def", group: "blue", header: "blue", burp: "BLUE" },
-      { id: "pink", label: "Pink", hex: "#f472b6", group: "pink", header: "pink", burp: "PINK" },
-      { id: "purple", label: "Purple", hex: "#a78bfa", group: "purple", header: "magenta", burp: "MAGENTA" },
-      { id: "gray", label: "Gray", hex: "#9aa3b2", group: "grey", header: "gray", burp: "GRAY" },
+      { id: "red", label: "Red", hex: "#ef5a63", group: "red", header: "red", burp: "RED", container: "red" },
+      { id: "orange", label: "Orange", hex: "#ff9f43", group: "orange", header: "orange", burp: "ORANGE", container: "orange" },
+      { id: "yellow", label: "Yellow", hex: "#f2cc4d", group: "yellow", header: "yellow", burp: "YELLOW", container: "yellow" },
+      { id: "green", label: "Green", hex: "#45c486", group: "green", header: "green", burp: "GREEN", container: "green" },
+      { id: "cyan", label: "Cyan", hex: "#3bc9d4", group: "cyan", header: "cyan", burp: "CYAN", container: "turquoise" },
+      { id: "blue", label: "Blue", hex: "#5b8def", group: "blue", header: "blue", burp: "BLUE", container: "blue" },
+      { id: "pink", label: "Pink", hex: "#f472b6", group: "pink", header: "pink", burp: "PINK", container: "pink" },
+      { id: "purple", label: "Purple", hex: "#a78bfa", group: "purple", header: "magenta", burp: "MAGENTA", container: "purple" },
+      { id: "gray", label: "Gray", hex: "#9aa3b2", group: "grey", header: "gray", burp: "GRAY", container: "toolbar" },
     ].map((color) => Object.freeze(color))
   );
 

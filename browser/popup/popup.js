@@ -36,6 +36,7 @@
     versionLabel: $("versionLabel"),
     updateStatus: $("updateStatus"),
     updateBtn: $("updateBtn"),
+    sessionNote: $("sessionNote"),
   };
 
   const state = {
@@ -277,6 +278,9 @@
     try {
       const response = await send({ type: "set-color", tabId: state.tabId, colorId });
       state.color = response && response.color ? response.color : null;
+      if (response && Number.isInteger(response.tabId) && response.tabId >= 0) {
+        state.tabId = response.tabId;
+      }
       renderColor();
     } catch (error) {
       showError(error.message || String(error));
@@ -350,7 +354,7 @@
             ? release.html_url
             : fallbackUrl;
 
-        const isFirefox = typeof globalThis.browser !== "undefined";
+        const isFirefox = /firefox/i.test(navigator.userAgent);
         const want = isFirefox ? "kitsune-firefox-" : "kitsune-chrome-";
         const extension = isFirefox ? ".xpi" : ".zip";
         const asset = Array.isArray(release.assets)
@@ -527,6 +531,16 @@
 
   async function init() {
     els.versionLabel.textContent = `v${api.runtime.getManifest().version}`;
+    const isFirefox = /firefox/i.test(navigator.userAgent);
+    if (isFirefox && api.contextualIdentities) {
+      els.sessionNote.textContent =
+        "Each color uses its own Firefox container: separate cookies and storage.";
+      els.sessionNote.hidden = false;
+    } else if (!isFirefox) {
+      els.sessionNote.textContent =
+        "Each color uses its own Chrome session: separate cookies and storage.";
+      els.sessionNote.hidden = false;
+    }
     buildPalette();
     resetProxyForm();
     renderColor();

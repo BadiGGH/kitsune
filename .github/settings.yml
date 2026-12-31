@@ -1,0 +1,27 @@
+# Repository About/settings values.
+# Apply with the Probot Settings app or copy them into GitHub's About panel.
+repository:
+  name: kitsune
+  description: "Kitsune: PwnFox + FoxyProxy merged into one browser extension, with a Burp Suite extension for color-coded traffic."
+  homepage: https://github.com/BadiGGH/kitsune
+  topics:
+    - burp-suite
+    - burp-extension
+    - browser-extension
+    - chrome-extension
+    - firefox-extension
+    - security-testing
+    - bug-bounty
+    - pentesting
+    - proxy
+    - foxyproxy
+    - pwnfox
+  has_issues: true
+  has_projects: false
+  has_wiki: false
+  has_discussions: false
+  default_branch: main
+  allow_squash_merge: true
+  allow_merge_commit: true
+  allow_rebase_merge: true
+  delete_branch_on_merge: true

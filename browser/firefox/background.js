@@ -45,6 +45,88 @@
     tabColors = { ...colors };
   }
 
+  async function ensureContainer(colorId) {
+    if (!api.contextualIdentities) return null;
+    const color = KitsuneColors.get(colorId);
+    if (!color) return null;
+
+    const name = `Kitsune ${color.label}`;
+    const identities = await api.contextualIdentities.query({});
+    const existing = identities.find((identity) => identity.name === name);
+    if (existing) return existing.cookieStoreId;
+
+    const created = await api.contextualIdentities.create({
+      name,
+      color: color.container,
+      icon: "fingerprint",
+    });
+    return created.cookieStoreId;
+  }
+
+  /*
+   * Each color gets its own Firefox container so separate colors have separate
+   * cookies and storage. An existing tab cannot change container in place, so
+   * it is recreated in the target container at about:blank, then afterApply
+   * navigates to the original URL once the color header is active for the new
+   * tab id.
+   */
+  async function prepareTabContext(tabId, colorId) {
+    if (!colorId || !api.contextualIdentities) return null;
+
+    let tab;
+    try {
+      tab = await api.tabs.get(tabId);
+    } catch (_) {
+      return null;
+    }
+    if (!tab || typeof tab.cookieStoreId !== "string") return null;
+
+    let cookieStoreId;
+    try {
+      cookieStoreId = await ensureContainer(colorId);
+    } catch (error) {
+      console.error("[Kitsune] could not open Firefox container:", error);
+      return null;
+    }
+    if (!cookieStoreId || tab.cookieStoreId === cookieStoreId) return null;
+
+    const originalUrl =
+      (typeof tab.pendingUrl === "string" && tab.pendingUrl) ||
+      (typeof tab.url === "string" ? tab.url : "");
+    let created;
+    try {
+      created = await api.tabs.create({
+        url: "about:blank",
+        cookieStoreId,
+        active: Boolean(tab.active),
+        pinned: Boolean(tab.pinned),
+        index: tab.index,
+        windowId: tab.windowId,
+      });
+    } catch (error) {
+      console.error("[Kitsune] could not move tab into container:", error);
+      return null;
+    }
+
+    try {
+      await api.tabs.remove(tabId);
+    } catch (_) {
+      /* old tab may already be gone */
+    }
+
+    return {
+      tabId: created.id,
+      afterApply: async () => {
+        if (!originalUrl) return;
+        try {
+          await api.tabs.update(created.id, { url: originalUrl });
+        } catch (_) {
+          /* about: pages may not be restorable; leave the blank tab open */
+        }
+      },
+    };
+  }
+
   api.webRequest.onBeforeSendHeaders.addListener(
     (details) => {
       const tabId = details.tabId;
@@ -65,5 +147,5 @@
     ["blocking", "requestHeaders"]
   );
 
-  KitsuneBackground.start(api, { onTabColorsChanged, onSettingsChanged });
+  KitsuneBackground.start(api, { onTabColorsChanged, onSettingsChanged, prepareTabContext });
 })();

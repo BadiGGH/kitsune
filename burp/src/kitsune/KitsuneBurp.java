@@ -4,6 +4,7 @@ import burp.api.montoya.BurpExtension;
 import burp.api.montoya.MontoyaApi;
 import burp.api.montoya.core.Annotations;
 import burp.api.montoya.core.HighlightColor;
+import burp.api.montoya.core.Registration;
 import burp.api.montoya.http.message.HttpHeader;
 import burp.api.montoya.http.message.requests.HttpRequest;
 import burp.api.montoya.proxy.ProxyHttpRequestResponse;
@@ -21,6 +22,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,6 +35,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 /**
@@ -54,21 +57,26 @@ public class KitsuneBurp implements BurpExtension {
     /** Colors seen on requests, waiting for their response (keyed by message id). */
     private final Map<Integer, HighlightColor> pendingColors = new ConcurrentHashMap<>();
 
+    private final List<Registration> registrations = new ArrayList<>();
+    private volatile boolean unloading = false;
+    private volatile Thread rescanThread;
+
     private JCheckBox highlightBox;
     private JCheckBox stripBox;
+    private JButton rescanButton;
     private JLabel statusLabel;
 
     @Override
     public void initialize(MontoyaApi api) {
         this.api = api;
-        api.extension().setName("Kitsune");
+        api.extension().setName("Kitsune Highlighter");
 
         Boolean savedHighlight = api.persistence().preferences().getBoolean(PREF_HIGHLIGHT);
         Boolean savedStrip = api.persistence().preferences().getBoolean(PREF_STRIP);
         highlightEnabled = savedHighlight == null || savedHighlight;
         stripHeaders = savedStrip == null || savedStrip;
 
-        api.proxy().registerRequestHandler(new ProxyRequestHandler() {
+        Registration requestRegistration = api.proxy().registerRequestHandler(new ProxyRequestHandler() {
             @Override
             public ProxyRequestReceivedAction handleRequestReceived(InterceptedRequest request) {
                 return ProxyRequestReceivedAction.continueWith(request);
@@ -79,8 +87,9 @@ public class KitsuneBurp implements BurpExtension {
                 return onRequestToBeSent(request);
             }
         });
+        if (requestRegistration != null) registrations.add(requestRegistration);
 
-        api.proxy().registerResponseHandler(new ProxyResponseHandler() {
+        Registration responseRegistration = api.proxy().registerResponseHandler(new ProxyResponseHandler() {
             @Override
             public ProxyResponseReceivedAction handleResponseReceived(InterceptedResponse response) {
                 return onResponseReceived(response);
@@ -91,12 +100,16 @@ public class KitsuneBurp implements BurpExtension {
                 return ProxyResponseToBeSentAction.continueWith(response);
             }
         });
+        if (responseRegistration != null) registrations.add(responseRegistration);
 
         try {
-            api.userInterface().registerSuiteTab("Kitsune", buildUi());
+            Registration tabRegistration = api.userInterface().registerSuiteTab("Kitsune", buildUi());
+            if (tabRegistration != null) registrations.add(tabRegistration);
         } catch (Exception e) {
             api.logging().logToError("Could not register UI tab: " + e);
         }
+
+        api.extension().registerUnloadingHandler(this::onUnload);
 
         api.logging().logToOutput("Kitsune loaded - reading " + ColorMapper.HEADER_NAME
                 + " on proxied requests (highlighting " + (highlightEnabled ? "on" : "off")
@@ -221,12 +234,9 @@ public class KitsuneBurp implements BurpExtension {
         addLeft(root, buildLegend());
         addLeft(root, Box.createVerticalStrut(16));
 
-        JButton rescan = new JButton("Rescan existing Proxy history");
-        rescan.addActionListener(e -> {
-            int count = rescanHistory();
-            statusLabel.setText("Highlighted " + count + " existing history item" + (count == 1 ? "" : "s") + ".");
-        });
-        addLeft(root, rescan);
+        rescanButton = new JButton("Rescan existing Proxy history");
+        rescanButton.addActionListener(e -> startRescan());
+        addLeft(root, rescanButton);
         addLeft(root, Box.createVerticalStrut(10));
 
         statusLabel = new JLabel("Waiting for requests with an X-Kitsune-Color header.");
@@ -285,26 +295,82 @@ public class KitsuneBurp implements BurpExtension {
         panel.add(component);
     }
 
+    private void onUnload() {
+        unloading = true;
+        Thread worker = rescanThread;
+        if (worker != null) worker.interrupt();
+        for (Registration registration : registrations) {
+            try {
+                if (registration != null && registration.isRegistered()) registration.deregister();
+            } catch (Exception e) {
+                api.logging().logToError("Error while unregistering Kitsune component: " + e);
+            }
+        }
+        registrations.clear();
+        pendingColors.clear();
+    }
+
+    private void startRescan() {
+        Thread existing = rescanThread;
+        if (existing != null && existing.isAlive()) return;
+
+        if (rescanButton != null) rescanButton.setEnabled(false);
+        if (statusLabel != null) statusLabel.setText("Scanning existing Proxy history...");
+
+        Thread worker = new Thread(() -> {
+            try {
+                int count = rescanHistory();
+                if (!unloading && !Thread.currentThread().isInterrupted()) {
+                    api.logging().logToOutput("Rescanned Proxy history: highlighted " + count + " item(s).");
+                    SwingUtilities.invokeLater(() -> {
+                        if (!unloading && statusLabel != null) {
+                            statusLabel.setText(
+                                    "Highlighted " + count + " existing history item" + (count == 1 ? "" : "s") + ".");
+                        }
+                    });
+                }
+            } catch (Throwable error) {
+                api.logging().logToError("Error while rescanning Proxy history: " + error, error);
+                SwingUtilities.invokeLater(() -> {
+                    if (!unloading && statusLabel != null) {
+                        statusLabel.setText("Rescan failed. Check the extension error log.");
+                    }
+                });
+            } finally {
+                SwingUtilities.invokeLater(() -> {
+                    if (!unloading && rescanButton != null) rescanButton.setEnabled(true);
+                });
+                rescanThread = null;
+            }
+        }, "Kitsune-history-rescan");
+        worker.setDaemon(true);
+        rescanThread = worker;
+        worker.start();
+    }
+
     /**
      * Re-applies highlights to existing Proxy history entries based on the
-     * original request headers (useful when the extension is loaded after
-     * traffic has already been captured).
+     * original request headers. Runs on a background thread.
      */
     private int rescanHistory() {
         int count = 0;
-        try {
-            for (ProxyHttpRequestResponse item : api.proxy().history()) {
-                String raw = findHeaderValue(item.request(), ColorMapper.HEADER_NAME);
-                if (raw == null) raw = findHeaderValue(item.finalRequest(), ColorMapper.HEADER_NAME);
-                HighlightColor color = ColorMapper.fromHeaderValue(raw);
-                if (color != null) {
-                    item.annotations().setHighlightColor(color);
-                    count++;
-                }
+
+        List<ProxyHttpRequestResponse> matches = api.proxy().history(item -> {
+            if (item == null) return false;
+            String raw = findHeaderValue(item.request(), ColorMapper.HEADER_NAME);
+            if (raw == null) raw = findHeaderValue(item.finalRequest(), ColorMapper.HEADER_NAME);
+            return raw != null;
+        });
+
+        for (ProxyHttpRequestResponse item : matches) {
+            if (unloading || Thread.currentThread().isInterrupted()) break;
+            String raw = findHeaderValue(item.request(), ColorMapper.HEADER_NAME);
+            if (raw == null) raw = findHeaderValue(item.finalRequest(), ColorMapper.HEADER_NAME);
+            HighlightColor color = ColorMapper.fromHeaderValue(raw);
+            if (color != null) {
+                item.annotations().setHighlightColor(color);
+                count++;
             }
-            api.logging().logToOutput("Rescanned Proxy history: highlighted " + count + " item(s).");
-        } catch (Exception e) {
-            api.logging().logToError("Error while rescanning Proxy history: " + e);
         }
         return count;
     }

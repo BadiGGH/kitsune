@@ -41,7 +41,7 @@ with open(path, "w", encoding="utf-8") as fh:
 PY
   cp -r common popup icons "$target/"
   mkdir -p "$target/$background"
-  cp "$background/background.js" "$target/$background/background.js"
+  cp "$background"/*.js "$target/$background/"
 }
 
 stage "$BUILD/chrome" manifest.chrome.json chrome

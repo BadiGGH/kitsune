@@ -268,18 +268,66 @@
     /* ---------- state mutations ---------- */
 
     const applyColor = async (tabId, colorId) => {
-      const key = String(tabId);
       const next = colorId || null;
-      const previous = state.tabColors[key] || null;
+      let targetTabId = tabId;
+      let contextResult = null;
 
-      if (next === null) delete state.tabColors[key];
-      else state.tabColors[key] = next;
+      // Platform hook (Firefox): move the tab into its per-color container
+      // before storing the color, so the first navigation already uses the
+      // right container.
+      if (typeof hooks.prepareTabContext === "function") {
+        try {
+          contextResult = await hooks.prepareTabContext(tabId, next);
+        } catch (error) {
+          console.error("[Kitsune] prepareTabContext failed:", error);
+        }
+        if (contextResult && Number.isInteger(contextResult.tabId) && contextResult.tabId >= 0) {
+          targetTabId = contextResult.tabId;
+        }
+      }
 
-      if (previous !== next) {
+      const oldKey = String(tabId);
+      const key = String(targetTabId);
+      let changed = false;
+
+      if (key !== oldKey && state.tabColors[oldKey] !== undefined) {
+        delete state.tabColors[oldKey];
+        changed = true;
+      }
+
+      if (next === null) {
+        if (state.tabColors[key] !== undefined) {
+          delete state.tabColors[key];
+          changed = true;
+        }
+      } else if (state.tabColors[key] !== next) {
+        state.tabColors[key] = next;
+        changed = true;
+      }
+
+      if (changed) {
         await saveTabColors();
         await callHook("onTabColorsChanged", { ...state.tabColors });
       }
-      await paintTab(tabId, next);
+
+      await paintTab(targetTabId, next);
+
+      if (contextResult && typeof contextResult.afterApply === "function") {
+        try {
+          await contextResult.afterApply();
+        } catch (error) {
+          console.error("[Kitsune] afterApply failed:", error);
+        }
+      }
+
+      if (typeof hooks.onColorApplied === "function") {
+        try {
+          await hooks.onColorApplied(targetTabId, next, changed);
+        } catch (error) {
+          console.error("[Kitsune] onColorApplied failed:", error);
+        }
+      }
+      return targetTabId;
     };
 
     /* ---------- startup ---------- */
@@ -337,8 +385,8 @@
           if (!Number.isInteger(tabId) || tabId < 0) throw new Error("Invalid tab id");
           const colorId = message.colorId ? String(message.colorId) : null;
           if (colorId !== null && !P.isValid(colorId)) throw new Error("Unknown color");
-          await applyColor(tabId, colorId);
-          return { ok: true, color: colorId };
+          const targetTabId = await applyColor(tabId, colorId);
+          return { ok: true, color: colorId, tabId: targetTabId };
         }
         case "set-settings": {
           const merged = applySettingsPatch(state.settings, message.settings);
@@ -356,10 +404,15 @@
       }
     };
 
+    const CORE_MESSAGE_TYPES = new Set(["get-state", "set-color", "set-settings"]);
+
     api.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // Accept messages only from this extension's own pages.
       if (!sender || sender.id !== api.runtime.id) return undefined;
       if (!message || typeof message.type !== "string") return undefined;
+      if (!CORE_MESSAGE_TYPES.has(message.type)) {
+        return typeof hooks.onMessage === "function" ? hooks.onMessage(message, sender, sendResponse) : undefined;
+      }
       enqueue(() => handleMessage(message)).then(
         (response) => {
           try {

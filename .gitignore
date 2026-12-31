@@ -31,3 +31,12 @@ Thumbs.db
 *~
 .idea/
 .vscode/
+
+# OpenCode local session persistence (scripts/opencode-local.sh)
+.opencode/opencode.db
+.opencode/opencode.db-*
+.opencode/*.db
+.opencode/*.db-*
+.opencode/session-data/
+.opencode/log/
+.opencode/tmp/

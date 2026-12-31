@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Kitsune",
   "version": "1.0.0",
-  "description": "Kitsune - color-code tabs, tag their requests with X-Kitsune-Color, and route them through Burp Suite profiles.",
+  "description": "Kitsune - replaces FoxyProxy and PwnFox: color tabs, manage the Burp proxy, and tag requests for Burp highlighting.",
   "minimum_chrome_version": "121",
   "icons": {
     "16": "icons/icon16.png",
@@ -31,9 +31,34 @@
     "tabs",
     "tabGroups",
     "proxy",
-    "declarativeNetRequestWithHostAccess"
+    "declarativeNetRequestWithHostAccess",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "chrome/isolation-relay.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "chrome/isolation-main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
   ]
 }
