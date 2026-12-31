@@ -403,14 +403,14 @@ public final class KitsuneBurpTest {
         AtomicReference<HighlightColor> respHighlight = new AtomicReference<>();
 
         InterceptedRequest original = request(
-                headers("Host", "example.com", "X-PwnFox-Color", color, "X-PwnFox-Extra", "1", "User-Agent", "test"),
+                headers("Host", "example.com", "X-Kitsune-Color", color, "X-Kitsune-Extra", "1", "User-Agent", "test"),
                 42,
                 reqHighlight);
 
         ProxyRequestToBeSentAction sent = HARNESS.requestHandler.handleRequestToBeSent(original);
         HttpRequest cleaned = sent.request();
-        check(!hasHeader(cleaned, "X-PwnFox-Color"), "X-PwnFox-Color must be stripped");
-        check(!hasHeader(cleaned, "X-PwnFox-Extra"), "other X-PwnFox-* headers must be stripped");
+        check(!hasHeader(cleaned, "X-Kitsune-Color"), "X-Kitsune-Color must be stripped");
+        check(!hasHeader(cleaned, "X-Kitsune-Extra"), "other X-Kitsune-* headers must be stripped");
         check(hasHeader(cleaned, "Host") && hasHeader(cleaned, "User-Agent"), "normal headers must be kept");
         eq(reqHighlight.get(), HighlightColor.MAGENTA, "request annotation set at request time");
 
@@ -428,9 +428,9 @@ public final class KitsuneBurpTest {
         AtomicReference<HighlightColor> respHighlight = new AtomicReference<>();
 
         InterceptedRequest original = request(
-                headers("Host", "example.com", "X-PwnFox-Color", "red"), 7, reqHighlight);
+                headers("Host", "example.com", "X-Kitsune-Color", "red"), 7, reqHighlight);
         ProxyRequestToBeSentAction sent = HARNESS.requestHandler.handleRequestToBeSent(original);
-        check(!hasHeader(sent.request(), "X-PwnFox-Color"), "header stripped for red request");
+        check(!hasHeader(sent.request(), "X-Kitsune-Color"), "header stripped for red request");
 
         // Simulate a response whose pending entry is missing: use a different message id.
         InterceptedResponse response = response(original, sent.request(), 999, respHighlight);
@@ -441,14 +441,14 @@ public final class KitsuneBurpTest {
     private static void testUnknownColorAndAliases() {
         AtomicReference<HighlightColor> reqHighlight = new AtomicReference<>();
         InterceptedRequest unknown = request(
-                headers("Host", "example.com", "X-PwnFox-Color", "chartreuse"), 100, reqHighlight);
+                headers("Host", "example.com", "X-Kitsune-Color", "chartreuse"), 100, reqHighlight);
         ProxyRequestToBeSentAction sentUnknown = HARNESS.requestHandler.handleRequestToBeSent(unknown);
-        check(!hasHeader(sentUnknown.request(), "X-PwnFox-Color"), "unknown color header still stripped");
+        check(!hasHeader(sentUnknown.request(), "X-Kitsune-Color"), "unknown color header still stripped");
         eq(reqHighlight.get(), null, "unknown color is not highlighted");
 
         AtomicReference<HighlightColor> hexHighlight = new AtomicReference<>();
         InterceptedRequest hex = request(
-                headers("Host", "example.com", "X-PwnFox-Color", "#00ffff"), 101, hexHighlight);
+                headers("Host", "example.com", "X-Kitsune-Color", "#00ffff"), 101, hexHighlight);
         HARNESS.requestHandler.handleRequestToBeSent(hex);
         eq(hexHighlight.get(), HighlightColor.CYAN, "hex color maps to nearest Burp color");
     }
@@ -457,9 +457,9 @@ public final class KitsuneBurpTest {
         setPrivateBoolean(HARNESS.extension, "stripHeaders", false);
         AtomicReference<HighlightColor> reqHighlight = new AtomicReference<>();
         InterceptedRequest keep = request(
-                headers("Host", "example.com", "X-PwnFox-Color", "green"), 200, reqHighlight);
+                headers("Host", "example.com", "X-Kitsune-Color", "green"), 200, reqHighlight);
         HttpRequest notStripped = HARNESS.requestHandler.handleRequestToBeSent(keep).request();
-        check(hasHeader(notStripped, "X-PwnFox-Color"), "stripping disabled keeps the header");
+        check(hasHeader(notStripped, "X-Kitsune-Color"), "stripping disabled keeps the header");
 
         setPrivateBoolean(HARNESS.extension, "highlightEnabled", false);
         AtomicReference<HighlightColor> respHighlight = new AtomicReference<>();
