@@ -2,7 +2,7 @@
  * Firefox MV2 background page.
  *
  * Header injection: blocking webRequest.onBeforeSendHeaders listener that adds
- * X-PwnFox-Color to requests originating from a colored tab.
+ * X-Kitsune-Color to requests originating from a colored tab.
  * Proxy: browser.proxy.onRequest, registered only while the proxy is enabled
  * (so system proxy settings are left untouched when it is off).
  */
