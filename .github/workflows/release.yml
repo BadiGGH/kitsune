@@ -44,7 +44,9 @@ jobs:
           name: Kitsune ${{ github.ref_name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
+          overwrite_files: true
           files: |
             dist/kitsune-chrome-*.zip
             dist/kitsune-firefox-*.xpi
             dist/kitsune-burp-*.jar
+            dist/kitsune-bundle-*.zip
