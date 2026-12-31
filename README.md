@@ -44,17 +44,11 @@ Testing multiple accounts, roles or tenants usually means stacking two extension
 
 ## Install
 
-```bash
-make            # builds browser + burp
-# artifacts: browser/build/{chrome,firefox} and dist/kitsune-{chrome,firefox,burp}-<version>.*
-```
+Step-by-step instructions for Chrome, Firefox and Burp Suite are in **[INSTALL.md](INSTALL.md)**.
 
-Requires `bash`, `zip`, `python3`, JDK 17+; `curl`/`sha256sum` only if the Montoya API jar needs downloading.
-
-- **Chrome (121+):** `chrome://extensions` → Developer mode → **Load unpacked** → `browser/build/chrome`
-- **Firefox (142+):** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `browser/build/firefox/manifest.json`
-  (temporary until restart; sign the XPI or use Developer Edition / ESR for permanent installs)
-- **Burp:** **Extensions → Installed → Add → Java** → `dist/kitsune-burp-<version>.jar` (e.g. `dist/kitsune-burp-1.0.0.jar`)
+- **Download:** get the latest Chrome zip, Firefox XPI and Burp jar from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
+- **From source:** run `make all`, then follow [INSTALL.md](INSTALL.md).
+- **Publish on Firefox:** see [PUBLISHING.md](PUBLISHING.md) for free addons.mozilla.org submission steps.
 
 ## Usage
 
@@ -65,22 +59,6 @@ Requires `bash`, `zip`, `python3`, JDK 17+; `curl`/`sha256sum` only if the Monto
 5. Browse. Burp highlights requests from colored tabs. Use **Clear tab color** to stop.
 
 Tab colors last for the browser session; saved proxies and settings persist. Old profile/port settings migrate automatically to `127.0.0.1`.
-
-## Releases
-
-The version lives in [`VERSION`](VERSION) and is synced to the build outputs:
-
-```bash
-./scripts/set-version.sh 1.1.0
-git add VERSION browser/manifest.*.json
-git commit -m "Release 1.1.0"
-git tag v1.1.0
-git push origin main v1.1.0
-```
-
-Pushing a `v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it verifies the tag matches `VERSION`, builds everything and attaches `kitsune-chrome-<version>.zip`, `kitsune-firefox-<version>.xpi` and `kitsune-burp-<version>.jar` to the GitHub Release.
-
-Store installs (Chrome Web Store / AMO) update automatically. Unpacked and temporary builds cannot replace themselves, so the popup footer has a **Check for updates** button: it checks the latest GitHub Release, shows if a newer version exists, and opens the matching download.
 
 ## Contributing
 

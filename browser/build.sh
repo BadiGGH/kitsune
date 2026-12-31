@@ -47,7 +47,14 @@ PY
 stage "$BUILD/chrome" manifest.chrome.json chrome
 stage "$BUILD/firefox" manifest.firefox.json firefox
 
-( cd "$BUILD/chrome" && zip -qr "$DIST/kitsune-chrome-$VERSION.zip" . )
+# Chrome release zip contains a top-level folder so unzipping gives a folder
+# ready to select with "Load unpacked".
+CHROME_PACKAGE="kitsune-chrome-$VERSION"
+rm -rf "$BUILD/$CHROME_PACKAGE"
+cp -r "$BUILD/chrome" "$BUILD/$CHROME_PACKAGE"
+( cd "$BUILD" && zip -qr "$DIST/kitsune-chrome-$VERSION.zip" "$CHROME_PACKAGE" )
+
+# Firefox XPI keeps manifest.json at the archive root.
 ( cd "$BUILD/firefox" && zip -qr "$DIST/kitsune-firefox-$VERSION.xpi" . )
 
 echo "Built:"
