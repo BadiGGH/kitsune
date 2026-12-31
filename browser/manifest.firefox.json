@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Kitsune",
   "version": "1.0.0",
-  "description": "Kitsune - color-code tabs, tag their requests with X-PwnFox-Color, and route them through Burp Suite profiles.",
+  "description": "Kitsune - color-code tabs, tag their requests with X-Kitsune-Color, and route them through Burp Suite profiles.",
   "browser_specific_settings": {
     "gecko": {
       "id": "kitsune@badigg.github.io",
