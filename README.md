@@ -29,10 +29,10 @@ Testing multiple accounts, roles or tenants usually means stacking two extension
 
 **Kitsune is PwnFox + FoxyProxy bundled into one and better integrated for Burp work.**
 
-- **Tab color → Burp highlight, built in.** Pick a color for a tab; its requests carry `X-PwnFox-Color`, and the Burp extension highlights matching Proxy history entries in that color, then strips the header before forwarding.
+- **Tab color → Burp highlight, built in.** Pick a color for a tab; its requests carry `X-Kitsune-Color`, and the Burp extension highlights matching Proxy history entries in that color, then strips the header before forwarding.
 - **Proxy manager, built in.** Save Burp listeners as named proxies (`Burp` → `127.0.0.1:8080`, `Burp Admin` → `127.0.0.1:28080`, …), click to switch, and toggle proxying with one switch, no second extension.
 - **Chrome and Firefox.** Chrome MV3 (`declarativeNetRequest`) and Firefox MV2 (`webRequest`) share one UI and workflow.
-- **Compatible.** Uses the `X-PwnFox-Color` header and values, so it works with PwnFox-aware tooling too.
+- **Clean headers.** Uses a single `X-Kitsune-Color` header; the Burp extension strips all `X-Kitsune-*` headers before forwarding.
 
 ## Features
 
@@ -44,10 +44,11 @@ Testing multiple accounts, roles or tenants usually means stacking two extension
 
 ## Install
 
-Step-by-step instructions for Chrome, Firefox and Burp Suite are in **[INSTALL.md](INSTALL.md)**.
+See **[INSTALL.md](INSTALL.md)** for step-by-step instructions for Chrome, Firefox and Burp Suite.
 
-- **Download:** get the latest Chrome zip, Firefox XPI and Burp jar from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
+- **Download:** get the Chrome zip, Firefox XPI, Burp jar or the all-in-one `kitsune-bundle-<version>.zip` from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
 - **From source:** run `make all`, then follow [INSTALL.md](INSTALL.md).
+- **Requirements:** Chrome 121+ or Firefox 142+, and Burp Suite 2025.x or 2026.x (Montoya API).
 
 ## Usage
 
