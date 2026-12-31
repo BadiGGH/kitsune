@@ -1,0 +1,50 @@
+{
+  "manifest_version": 2,
+  "name": "Kitsune",
+  "version": "1.0.0",
+  "description": "Kitsune - color-code tabs, tag their requests with X-PwnFox-Color, and route them through Burp Suite profiles.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "kitsune@local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_action": {
+    "default_title": "Kitsune - tab color",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "common/colors.js",
+      "common/background-core.js",
+      "firefox/background.js"
+    ]
+  },
+  "content_security_policy": "script-src 'self'; object-src 'self';",
+  "permissions": [
+    "storage",
+    "tabs",
+    "tabGroups",
+    "proxy",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ]
+}

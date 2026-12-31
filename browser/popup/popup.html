@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kitsune</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="brand">
+          <img class="brand-icon" src="../icons/icon48.png" alt="" width="34" height="34" />
+          <div class="brand-text">
+            <h1>Kitsune <span class="brand-mark">9</span></h1>
+            <p class="subtitle">Nine-tailed Burp sessions</p>
+          </div>
+        </div>
+        <span id="currentColor" class="current-color" data-color="none">No color</span>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Kitsune sections">
+        <button id="tabColorBtn" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panelColor" tabindex="0">Color</button>
+        <button id="tabProxyBtn" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelProxies" tabindex="-1">Proxies <span id="proxyCount" class="tab-count">0</span></button>
+      </nav>
+
+      <section id="panelColor" class="tab-panel" role="tabpanel" aria-labelledby="tabColorBtn">
+        <div class="card palette-card">
+          <div class="section-head">
+            <h2 class="section-title">Tab color</h2>
+            <span class="section-hint">Sent as <code>X-PwnFox-Color</code></span>
+          </div>
+          <div id="palette" class="palette" role="group" aria-label="Pick a color for this tab"></div>
+          <button id="clearColor" class="clear-btn" type="button">Clear tab color</button>
+        </div>
+      </section>
+
+      <section id="panelProxies" class="tab-panel" role="tabpanel" aria-labelledby="tabProxyBtn" hidden>
+        <div class="card proxies-card">
+          <div class="section-head">
+            <h2 class="section-title">Saved proxies</h2>
+            <span class="section-hint">Click one to activate</span>
+          </div>
+          <div id="proxyList" class="proxy-list" role="list"></div>
+          <p id="proxiesEmpty" class="empty-state" hidden>No proxies yet. Add your first Burp listener below.</p>
+        </div>
+
+        <div class="card form-card">
+          <div class="section-head">
+            <h2 id="proxyFormTitle" class="section-title">Add proxy</h2>
+            <button id="cancelEdit" class="text-btn" type="button" hidden>Cancel</button>
+          </div>
+          <form id="proxyForm" class="proxy-form" novalidate autocomplete="off">
+            <label class="field">
+              <span>Name</span>
+              <input id="proxyName" type="text" maxlength="48" placeholder="Burp Admin" spellcheck="false" autocomplete="off" required />
+            </label>
+            <div class="field-row">
+              <label class="field field-host">
+                <span>Host</span>
+                <input id="proxyHost" type="text" maxlength="253" placeholder="127.0.0.1" value="127.0.0.1" spellcheck="false" autocapitalize="off" autocomplete="off" required />
+              </label>
+              <label class="field field-port">
+                <span>Port</span>
+                <input id="proxyPort" type="number" min="1" max="65535" step="1" inputmode="numeric" placeholder="8080" value="8080" autocomplete="off" required />
+              </label>
+            </div>
+            <button id="proxySubmit" class="primary-btn" type="submit">Add proxy</button>
+          </form>
+          <p id="error" class="error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <footer id="proxyBar" class="proxy-bar">
+        <button id="proxyBarInfo" class="proxy-bar-info" type="button" title="Manage proxies">
+          <span class="proxy-dot" aria-hidden="true"></span>
+          <span class="proxy-text">
+            <span id="activeProxyName" class="proxy-name">No proxy selected</span>
+            <span id="activeProxyAddr" class="proxy-addr">Add one in the Proxies tab</span>
+          </span>
+        </button>
+        <label class="switch" title="Toggle proxy">
+          <input id="proxyEnabled" type="checkbox" role="switch" aria-label="Enable proxy" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </footer>
+
+      <div class="meta-row">
+        <span id="versionLabel" class="version-label">v0.0.0</span>
+        <span id="updateStatus" class="update-status" role="status" aria-live="polite"></span>
+        <button id="updateBtn" class="link-btn" type="button">Check for updates</button>
+      </div>
+    </main>
+    <script src="../common/colors.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

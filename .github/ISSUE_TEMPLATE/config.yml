@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/BadiGGH/kitsune/security/advisories/new
+    about: Privately report a security issue. Do not open a public issue for vulnerabilities.
+  - name: Read the security policy
+    url: https://github.com/BadiGGH/kitsune/blob/main/SECURITY.md
+    about: Security model, caveats and reporting guidance.
