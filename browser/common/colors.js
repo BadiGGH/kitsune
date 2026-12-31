@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
 
-  const HEADER = "X-PwnFox-Color";
+  const HEADER = "X-Kitsune-Color";
   const GROUP_TITLE = "Kitsune";
   const LEGACY_GROUP_TITLES = Object.freeze(["PwnFox"]);
   const TAB_COLORS_KEY = "tabColors";
@@ -21,8 +21,7 @@
   const LABEL_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
 
   /*
-   * `header` is the value sent in X-PwnFox-Color. It stays compatible with the
-   * original PwnFox Burp extension (which maps purple -> "magenta").
+   * `header` is the value sent in X-Kitsune-Color.
    * `group` is the tab group color accepted by both Chrome and Firefox.
    */
   const PALETTE = Object.freeze(
