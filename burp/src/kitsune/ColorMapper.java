@@ -4,11 +4,11 @@ import burp.api.montoya.core.HighlightColor;
 import java.util.Locale;
 
 /**
- * Maps the value of X-PwnFox-Color (named colors, PwnFox aliases or #rrggbb)
+ * Maps the value of X-Kitsune-Color (named colors, aliases or #rrggbb)
  * to Burp's HighlightColor enum.
  */
 public final class ColorMapper {
-    public static final String HEADER_NAME = "X-PwnFox-Color";
+    public static final String HEADER_NAME = "X-Kitsune-Color";
 
     private static final Object[][] NAMED = {
         {"red", HighlightColor.RED},
