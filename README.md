@@ -48,7 +48,6 @@ Step-by-step instructions for Chrome, Firefox and Burp Suite are in **[INSTALL.m
 
 - **Download:** get the latest Chrome zip, Firefox XPI and Burp jar from the [latest GitHub Release](https://github.com/BadiGGH/kitsune/releases/latest).
 - **From source:** run `make all`, then follow [INSTALL.md](INSTALL.md).
-- **Publish on Firefox:** see [PUBLISHING.md](PUBLISHING.md) for free addons.mozilla.org submission steps.
 
 ## Usage
 

@@ -47,7 +47,7 @@ make all
 | `dist/kitsune-firefox-<version>.xpi` | Firefox package |
 | `dist/kitsune-burp-<version>.jar` | Burp extension |
 
-The version comes from the root `VERSION` file (currently `1.0.0`). To prepare a release, run `./scripts/set-version.sh 1.1.0`, commit the changes, then push a matching tag (`git tag v1.1.0 && git push origin v1.1.0`). The release workflow builds and attaches all three assets to the GitHub Release. See [PUBLISHING.md](PUBLISHING.md) for Firefox store publishing.
+The version comes from the root `VERSION` file (currently `1.0.0`). To prepare a release, run `./scripts/set-version.sh 1.1.0`, commit the changes, then push a matching tag (`git tag v1.1.0 && git push origin v1.1.0`). The release workflow builds and attaches all three assets to the GitHub Release.
 
 ## Install in Chrome (121+)
 
@@ -62,19 +62,25 @@ The version comes from the root `VERSION` file (currently `1.0.0`). To prepare a
 
 ## Install in Firefox (142+)
 
-### Temporary install (quick test)
+### Install from Firefox Add-ons (once published)
+
+Once Kitsune is published on Firefox Add-ons (addons.mozilla.org), install it directly from Firefox itself:
+
+1. In Firefox, open **Add-ons and themes** (`about:addons`) or go to <https://addons.mozilla.org/firefox/>.
+2. Search for **Kitsune** or open the Kitsune add-on page.
+3. Click **Add to Firefox** and confirm.
+4. Pin Kitsune from the extensions menu.
+5. Firefox updates the add-on automatically.
+
+### Manual / temporary install (testing or before publishing)
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…**.
 3. Select `dist/kitsune-firefox-<version>.xpi` from a release/build, or `browser/build/firefox/manifest.json` from a source build.
 4. Pin Kitsune from the extensions menu.
-5. Temporary add-ons are removed when Firefox closes. Use this for testing; for normal use install the signed version from addons.mozilla.org.
+5. Temporary add-ons are removed when Firefox closes. Use this for testing.
 
-### Permanent install with automatic updates
-
-Publishing to [addons.mozilla.org (AMO)](https://addons.mozilla.org/developers/) is free. Once Kitsune is approved and installed from AMO, Firefox updates it automatically. Step-by-step submission instructions, reviewer notes and permission justifications are in [PUBLISHING.md](PUBLISHING.md).
-
-A self-built unsigned XPI can also be loaded in Firefox Developer Edition or ESR with `xpinstall.signatures.required` set to `false` in `about:config`, but that does not auto-update and is not recommended for regular use.
+A self-built unsigned XPI can also be loaded permanently in Firefox Developer Edition or ESR with `xpinstall.signatures.required` set to `false` in `about:config`, but it will not auto-update and is not recommended for regular use.
 
 ## Install in Burp Suite
 
