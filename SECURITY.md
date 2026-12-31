@@ -26,11 +26,11 @@ If private reporting isn't enabled on the repository yet, open a minimal public 
 - **Message hardening:** the background accepts runtime messages only from its own extension (`sender.id`) and only the known settings keys.
 - **Validation:** proxy names, hosts, ports, IDs, tab colors and list lengths are validated and normalized in the background. Proxy list is capped at 50.
 - **Proxy safety:** only the active saved proxy is applied; turning the proxy off clears/removes it so system proxy settings stay untouched.
-- **Burp extension:** `X-PwnFox-Color` values are parsed against an allowlist; unknown values are ignored. All `X-PwnFox-*` headers are stripped before forwarding. Pending message tracking is bounded and errors are caught.
+- **Burp extension:** `X-Kitsune-Color` values are parsed against an allowlist; unknown values are ignored. All `X-Kitsune-*` headers are stripped before forwarding. Pending message tracking is bounded and errors are caught.
 - **Supply chain:** the Burp build verifies the Montoya API jar against a pinned SHA-256.
 
 ## Caveats
 
-- `X-PwnFox-Color` is advisory. Any client can send it, and direct/non-proxied requests expose it to the origin. Highlight colors are a workflow aid, not an authorization signal.
+- `X-Kitsune-Color` is advisory. Any client can send it, and direct/non-proxied requests expose it to the origin. Highlight colors are a workflow aid, not an authorization signal.
 - Proxies are user-configured; only route traffic through proxies you control.
 - Broad host permissions (`<all_urls>`) are required so colored tabs can be tagged and routed on any target.
